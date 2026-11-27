@@ -1,0 +1,15 @@
+PASS SingleCube_COMBINED.py           max |u-u_exact| = 2.17e-19
+PASS SingleCube_EXX.py                max |u-u_exact| = 5.42e-20
+PASS SingleCube_EYY.py                max |u-u_exact| = 0.00e+00
+PASS SingleCube_EZZ.py                max |u-u_exact| = 1.73e-20
+PASS SingleCube_GXY.py                max |u-u_exact| = 2.71e-20
+PASS SingleCube_GXZ.py                max |u-u_exact| = 5.42e-20
+PASS SingleCube_GYZ.py                max |u-u_exact| = 5.42e-20
+PASS SingleCube_HYDRO.py              max |u-u_exact| = 1.08e-19
+PASS SingleCube_ROTATE_X.py           max |u-u_exact| = 1.08e-19
+PASS SingleCube_ROTATE_Y.py           max |u-u_exact| = 5.42e-20
+PASS SingleCube_ROTATE_Z.py           max |u-u_exact| = 5.42e-20
+PASS SingleCube_TRANSLATE_X.py        max |u-u_exact| = 2.17e-19
+PASS SingleCube_TRANSLATE_Y.py        max |u-u_exact| = 1.84e-20
+PASS SingleCube_TRANSLATE_Z.py        max |u-u_exact| = 1.84e-20
+All 14 cases passed.
