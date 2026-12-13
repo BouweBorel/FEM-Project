@@ -5,12 +5,25 @@ nodee = np.array([[0, 0, 0],
                   [1, 0, 0], 
                   [0, 1, 0], 
                   [0, 0, 1]])
+nodee2 = np.array([[0, 0, 0],
+                  [2, 0, 0],
+                  [0, 2, 0],
+                  [0, 0, 2]])
 matere = np.array([1000, 0.3])
 element = Tetra4Element(nodee, matere)
+element2 = Tetra4Element(nodee2, matere)
+
+#Fast complilling commands:
+# uv run python main.py
+# uv run python -m provided_code.plotting SingleCube --what displ --component mag --scale 3
+# uv run python -m provided_code.plotting SingleCube_EYY --what displ --component mag --scale 3
+# uv run python -m provided_code.plotting DoubleCube --what displ --component mag --scale 3
+# uv run python patchTest.py
 
 
 #Test 1: Volume test
-print("Volume:", element.volume())
+print("Volume1:", element.volume())
+print("Volume2:", element2.volume())
 
 #Test 2: Stiffness matrix test
 ke = element.stiffness()
@@ -46,7 +59,7 @@ print("Stress rigid body translation z:", stress)
 
 for axis in [[1, 0, 0], [0, 1, 0], [0, 0, 1]]:
 
-    ue = 0.001*np.cross(axis, nodee).flatten()
+    ue = 0.01*np.cross(axis, nodee).flatten()
 
     strain, stress = element.strain_stress(ue)
 
