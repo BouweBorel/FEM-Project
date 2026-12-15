@@ -1,0 +1,168 @@
+DEBUT(identifier='0:1',
+      LANG='FR')
+
+mail = LIRE_MAILLAGE(identifier='1:1',
+                     FORMAT='MED',
+                     UNITE=20)
+
+mail = DEFI_GROUP(identifier='2:1',
+                  reuse=mail,
+                  CREA_GROUP_NO=(_F(CRIT_NOEUD='TOUS',
+                                    GROUP_MA=('TROU_B', 'TROU_M', 'TROU_T')),
+                                 _F(NOM='SYM',
+                                    OPTION='PLAN',
+                                    POINT=(0.0, 0.0, 35.0),
+                                    PRECISION=0.01,
+                                    VECT_NORMALE=(0.0, 0.0, 1.0))),
+                  MAILLAGE=mail)
+
+model = AFFE_MODELE(identifier='3:1',
+                    AFFE=_F(MODELISATION='3D',
+                            PHENOMENE='MECANIQUE',
+                            TOUT='OUI'),
+                    MAILLAGE=mail)
+
+alu = DEFI_MATERIAU(identifier='4:1',
+                    ELAS=_F(E=210000.0,
+                            NU=0.3,
+                            RHO=7.85e-09))
+
+mat = AFFE_MATERIAU(identifier='5:1',
+                    AFFE=_F(GROUP_MA='BRAS',
+                            MATER=alu),
+                    MAILLAGE=mail)
+
+blocage = AFFE_CHAR_MECA(identifier='6:1',
+                         DDL_IMPO=(_F(DX=0.0,
+                                      DY=0.0,
+                                      GROUP_NO='TROU_B'),
+                                   _F(DZ=0.0,
+                                      GROUP_NO='SYM')),
+                         MODELE=model)
+
+forces = AFFE_CHAR_MECA(identifier='7:1',
+                        FORCE_FACE=(_F(FX=4.637,
+                                       FY=0.0,
+                                       GROUP_MA='TROU_T'),
+                                    _F(FX=-7.904,
+                                       FY=2.103,
+                                       GROUP_MA='TROU_M')),
+                        MODELE=model)
+
+res = MECA_STATIQUE(identifier='8:1',
+                    CHAM_MATER=mat,
+                    EXCIT=(_F(CHARGE=blocage),
+                           _F(CHARGE=forces)),
+                    MODELE=model)
+
+resu = CALC_CHAMP(identifier='9:1',
+                  CONTRAINTE='SIGM_NOEU',
+                  CRITERES='SIEQ_NOEU',
+                  FORCE='REAC_NODA',
+                  RESULTAT=res)
+
+depl = CREA_CHAMP(identifier='10:1',
+                  NOM_CHAM='DEPL',
+                  NUME_ORDRE=1,
+                  OPERATION='EXTR',
+                  RESULTAT=res,
+                  TYPE_CHAM='NOEU_DEPL_R')
+
+tab_reac = POST_RELEVE_T(identifier='11:1',
+                         ACTION=_F(GROUP_NO='TROU_B',
+                                   INTITULE='Reaction_B',
+                                   NOM_CHAM='REAC_NODA',
+                                   OPERATION='EXTRACTION',
+                                   RESULTANTE=('DX', 'DY', 'DZ'),
+                                   RESULTAT=resu))
+
+tab_depl = POST_RELEVE_T(identifier='12:1',
+                         ACTION=_F(GROUP_NO='TROU_M',
+                                   INTITULE='Depl_M',
+                                   NOM_CHAM='DEPL',
+                                   NOM_CMP=('DX', 'DY'),
+                                   OPERATION='MOYENNE',
+                                   RESULTAT=res))
+
+tab_noeuds = POST_RELEVE_T(identifier='13:1',
+                           ACTION=_F(GROUP_NO='TROU_M',
+                                     INTITULE='Noeuds_M',
+                                     NOM_CHAM='DEPL',
+                                     NOM_CMP=('DX', 'DY'),
+                                     OPERATION='EXTRACTION',
+                                     RESULTAT=res))
+
+tab_masse = POST_ELEM(identifier='14:1',
+                      CHAM_MATER=mat,
+                      MASS_INER=_F(GROUP_MA='BRAS'),
+                      MODELE=model)
+
+IMPR_RESU(identifier='15:1',
+          FORMAT='MED',
+          RESU=_F(NOM_CHAM=('SIEQ_NOEU', 'REAC_NODA'),
+                  NOM_CHAM_MED=('resu____SIEQ_NOEU', 'resu____REAC_NODA'),
+                  RESULTAT=resu),
+          UNITE=80,
+          VERSION_MED='3.3.1')
+
+IMPR_TABLE(identifier='16:1',
+           TABLE=tab_reac,
+           UNITE=2)
+
+IMPR_TABLE(identifier='17:1',
+           TABLE=tab_depl,
+           UNITE=2)
+
+IMPR_TABLE(identifier='18:1',
+           TABLE=tab_masse,
+           UNITE=2)
+
+IMPR_TABLE(identifier='19:1',
+           TABLE=tab_noeuds,
+           UNITE=3)
+
+IMPR_RESU(identifier='20:1',
+          FORMAT='RESULTAT',
+          RESU=_F(IMPR_COOR='NON',
+                  NOM_CHAM='SIEQ_NOEU',
+                  NOM_CMP='VMIS',
+                  RESULTAT=resu,
+                  VALE_MAX='OUI'),
+          UNITE=8)
+
+IMPR_RESU(identifier='21:1',
+          FORMAT='RESULTAT',
+          RESU=_F(IMPR_COOR='NON',
+                  NOM_CHAM='DEPL',
+                  NOM_CMP=('DX', 'DY', 'DZ'),
+                  RESULTAT=res,
+                  VALE_MAX='OUI'),
+          UNITE=8)
+
+IMPR_RESU(identifier='22:1',
+          FORMAT='MED',
+          RESU=_F(NOM_CHAM='DEPL',
+                  NOM_CHAM_MED='res____DEPL',
+                  RESULTAT=res),
+          UNITE=80,
+          VERSION_MED='3.3.1')
+
+# CNSTH421 rocker arm, design 4 alu, demi-modele (z de 0 a 35, plan de symetrie z=35)
+# Unites : mm, N, MPa, tonne/mm3
+# Le meme fichier sert pour tous les maillages : on change seulement les fichiers lies aux unites.
+# unite 20 : maillage MED d'entree (d4_h5.med, d4_h3.med, ...)
+# unite 80 : sortie MED pour ParaVis (resu_d4_h5.med, ...)
+# unite 8  : valeurs max (valeur_max_d4_h5.txt, ...)
+# unite 2  : tableaux reaction, deplacement moyen, masse (tableaux_d4_h5.txt, ...)
+# unite 3  : deplacements noeud par noeud de TROU_M (depl_M_d4_h5.txt, ...)
+# Alu 7075-T6 (valeurs a confirmer)
+# B bloque en X et Y, symetrie en Z
+# Pressions sur les parois des trous (force / aire, demi-modele)
+# T : 1456.7 N / 314.16 mm2 ; M : (-2483.2, +660.7) N / 628.32 mm2
+# Champ de deplacement extrait seul (pour ParaVis)
+# Reaction en B (doit valoir (+1026.5, -660.7) N pour le demi-modele)
+# Deplacement moyen de la paroi du trou M
+# Deplacements noeud par noeud de TROU_M (pour verifier la moyenne)
+# Masse du demi-modele (tonne)
+
+FIN()

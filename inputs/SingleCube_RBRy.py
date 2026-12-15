@@ -68,3 +68,7 @@ pdof = np.array([
 
 nodf = np.array([], dtype=float)
 bc_method = -1
+
+res = np.load("outputs/SingleCube_RBRy/SingleCube_RBRy_results.npz")
+u = res["u"]
+print("u_9 = ", u[8, :])
